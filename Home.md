@@ -76,10 +76,134 @@ Welcome to Ubuntu 24.04 LTS!
 [    0.189689] systemd[1]: Hostname set to <ubuntu>.
 ```
 
-And a lot of time will elapse while Ubuntu does its thing.  Booting a full distro like Ubuntu OS is sloooow.  It's a good check that the simulator is intact but painful to use as part of a regular dev-test cycle.
+And a lot of time will elapse while Ubuntu does its thing.  Booting a full distro like Ubuntu OS is sloooow.  After so much time has elapsed that you've had time re-evaluate your life choices, the Ubuntu boot will complete.  On my MacBook Pro using an M3 it took over an hour to only get to the Network Time Synchronization stage of the full Ubuntu boot at which point I stopped the simulation.  1 hour and 15 minutes of wall time corresponded to 2.9 seconds of simulation time (for the default 3.0 GHz RV64 processor).
 
-After so much time has elapsed that you've had time re-evaluate your life choices, the Ubuntu boot will complete.  On my MacBook Pro using an M3 it took over 30 minutes to complete about 1.5 seconds simulated time for the 3GHz RV64 processor.
+```
+---------- Begin Simulation Statistics ----------
+simSeconds                                   2.898347                       # Number of seconds simulated (Second)
+simTicks                                 2898347497587                       # Number of ticks simulated (Tick)
+finalTick                                2898347497587                       # Number of ticks from beginning of simulation (restored from checkpoints and never reset) (Tick)
+simFreq                                  1000000000000                       # The number of ticks per simulated second ((Tick/Second))
+hostSeconds                                   4449.77                       # Real time elapsed on the host (Second)
+hostTickRate                                651347361                       # The number of ticks simulated per host second (ticks/s) ((Tick/Second))
+hostMemory                                    3436980                       # Number of bytes of host memory used (Byte)
+simInsts                                   6526691850                       # Number of instructions simulated (Count)
+```
 
-It's clear from this that development should not rely on booting the full distro.  Either use bare-metal, firmware (OpenSBI), the linux kernel itself (test code) or a simple init process in lieu of the distro's root filesystem.
+It's clear from this that development should not rely on booting the full distro.  Either use bare-metal, firmware (OpenSBI), the linux kernel itself or a simple init executable in lieu of the distro's root filesystem.
+
+The python-based configuration process in riscv_board.py builds up a system configuration but *also* builds a device tree source for use by linux.  You can inspect this device tree source by examining m5out/device.dts:
+
+```
+
+/ {
+    #address-cells = <0x00000002>;
+    #size-cells = <0x00000002>;
+    compatible = "riscv-virtio";
+    memory@80000000 {
+        device_type = "memory";
+        reg = <0x00000000 0x80000000 0x00000000 0xc0000000>;
+    };
+    chosen {
+        bootargs = "console=ttyS0 root=/dev/vda1 disk_device=/dev/vda rw";
+        stdout-path = "/uart@10000000";
+    };
+    cpus {
+        #address-cells = <0x00000001>;
+        #size-cells = <0x00000000>;
+        timebase-frequency = <0x05f5e100>;
+        cpu@0 {
+            device_type = "cpu";
+            reg = <0x00000000>;
+            mmu-type = "riscv,sv48";
+            riscv,cbom-block-size = <0x00000040>;
+            riscv,cboz-block-size = <0x00000040>;
+            status = "okay";
+            riscv,isa = "rv64imafdcv_Zicbom_Zicboz_Zicntr_Zicsr_Zifencei_Zihpm_Zba_Zbb_Zbs";
+            clock-frequency = <0xb2d05e00>;
+            compatible = "riscv";
+            phandle = <0x00000002>;
+            interrupt-controller {
+                #interrupt-cells = <0x00000001>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+                phandle = <0x00000001>;
+            };
+        };
+        cpu@1 {
+            device_type = "cpu";
+            reg = <0x00000001>;
+            mmu-type = "riscv,sv48";
+            riscv,cbom-block-size = <0x00000040>;
+            riscv,cboz-block-size = <0x00000040>;
+            status = "okay";
+            riscv,isa = "rv64imafdcv_Zicbom_Zicboz_Zicntr_Zicsr_Zifencei_Zihpm_Zba_Zbb_Zbs";
+            clock-frequency = <0xb2d05e00>;
+            compatible = "riscv";
+            phandle = <0x00000004>;
+            interrupt-controller {
+                #interrupt-cells = <0x00000001>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+                phandle = <0x00000003>;
+            };
+        };
+    };
+    soc {
+        #address-cells = <0x00000002>;
+        #size-cells = <0x00000002>;
+        ranges;
+        compatible = "simple-bus";
+        clint@2000000 {
+            reg = <0x00000000 0x02000000 0x00000000 0x0000c000>;
+            interrupts-extended = <0x00000001 0x00000003 0x00000001 0x00000007 0x00000003 0x00000003 0x00000003 0x00000007>;
+            compatible = "riscv,clint0";
+        };
+        plic@c000000 {
+            reg = <0x00000000 0x0c000000 0x00000000 0x04000000>;
+            #address-cells = <0x00000000>;
+            #interrupt-cells = <0x00000001>;
+            phandle = <0x00000005>;
+            riscv,ndev = <0x00000014>;
+            interrupts-extended = <0x00000001 0x0000000b 0x00000001 0x00000009 0x00000003 0x0000000b 0x00000003 0x00000009>;
+            interrupt-controller;
+            compatible = "riscv,plic0";
+        };
+        pci {
+            compatible = "pci-host-ecam-generic";
+            device_type = "pci";
+            #address-cells = <0x00000003>;
+            #size-cells = <0x00000002>;
+            #interrupt-cells = <0x00000001>;
+            reg = <0x00000000 0x30000000 0x00000000 0x10000000>;
+            ranges = <0x01000000 0x00000000 0x00000000 0x00000000 0x2f000000 0x00000000 0x00010000 0x02000000 0x00000000 0x00000000 0x00000000 0x40000000 0x00000000 0x40000000>;
+            interrupt-map = <0x00000000 0x00000000 0x00000000 0x00000001 0x00000005 0x00000010 0x00000800 0x00000000 0x00000000 0x00000002 0x00000005 0x00000011 0x00001000 0x00000000 0x00000000 0x00000003 0x00000005 0x00000012 0x00001800 0x00000000 0x00000000 0x00000004 0x00000005 0x00000013>;
+            interrupt-map-mask = <0x00001800 0x00000000 0x00000000 0x00000000>;
+            dma-coherent;
+        };
+        uart@10000000 {
+            reg = <0x00000000 0x10000000 0x00000000 0x00000008>;
+            interrupts = <0x0000000a>;
+            clock-frequency = <0x00384000>;
+            interrupt-parent = <0x00000005>;
+            compatible = "ns8250", "ns16550a";
+        };
+        virtio_mmio@10008000 {
+            reg = <0x00000000 0x10008000 0x00000000 0x00001000>;
+            interrupts = <0x00000008>;
+            interrupt-parent = <0x00000005>;
+            compatible = "virtio,mmio";
+        };
+        virtio_mmio@10007000 {
+            reg = <0x00000000 0x10007000 0x00000000 0x00001000>;
+            interrupts = <0x00000008>;
+            interrupt-parent = <0x00000005>;
+            compatible = "virtio,mmio";
+        };
+    };
+};
+```
+
+Note how we have two cpu cores, a core local interrupt controller, a platform level interrupt controller, a simulated PCI(e) fabric, a console uart and two virtio instances (one for disk and one for RNG).
 
 A curious thing about these disk images is that they are customized for execution on gem5.  An executable is placed on the target called `gem5-bridge` which will signal events to the simulator.  See the [after_boot.sh](https://github.com/gem5/gem5-resources/blob/44d407b75dcdd9e410de570d12aae37aea8e4bd3/src/riscv-ubuntu-22.04/files/after_boot.sh) script that is used to signal these vents.  The utility that provides this signaling is at util/m5 and has a nice [writeup](https://github.com/gem5/gem5/blob/stable/util/m5/README.md).  On RISC-V gem5 chose to use a pseudo-instruction to trap in the simulator.  There are a [number](https://github.com/eugenecohen-osu/hwcow-gem5/blob/186a913a48f13bdd484fcdef17ac3e28d2b8b4c9/include/gem5/asm/generic/m5ops.h#L44) of operations that can be sent over this pseudo-instruction interface.
