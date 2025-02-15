@@ -207,3 +207,30 @@ The python-based configuration process in riscv_board.py builds up a system conf
 Note how we have two cpu cores, a core local interrupt controller, a platform level interrupt controller, a simulated PCI(e) fabric, a console uart and two virtio instances (one for disk and one for RNG).
 
 A curious thing about these disk images is that they are customized for execution on gem5.  An executable is placed on the target called `gem5-bridge` which will signal events to the simulator.  See the [after_boot.sh](https://github.com/gem5/gem5-resources/blob/44d407b75dcdd9e410de570d12aae37aea8e4bd3/src/riscv-ubuntu-22.04/files/after_boot.sh) script that is used to signal these vents.  The utility that provides this signaling is at util/m5 and has a nice [writeup](https://github.com/gem5/gem5/blob/stable/util/m5/README.md).  On RISC-V gem5 chose to use a pseudo-instruction to trap in the simulator.  There are a [number](https://github.com/eugenecohen-osu/hwcow-gem5/blob/186a913a48f13bdd484fcdef17ac3e28d2b8b4c9/include/gem5/asm/generic/m5ops.h#L44) of operations that can be sent over this pseudo-instruction interface.
+
+Bi-directional UART Terminal Support
+
+There is a small terminal utility that resides in the gem5 source tree at util/term.  When a simulation is running you can (in another terminal) run this tool and connect.  By default the gem5 simulator listens on port 3456 for connections to the simulated UART, so you can invoke the terminal tool thusly:
+
+```
+~/git/gem5/util/term$ ./m5term localhost 3456
+==== m5 terminal: Terminal 0 ====
+
+OpenSBI v1.3.1
+```
+
+For a config with init=/bin/bash you can have a poke around:
+
+```
+root@(none):/# mount -t proc proc /proc
+root@(none):/# mount -t sysfs /sys /sys
+root@(none):/# cat /proc/cpuinfo
+processor       : 0
+hart            : 0
+isa             : rv64imafdcv_zicbom_zicboz_zicntr_zicsr_zifencei_zihpm_zba_zbb_zbs
+mmu             : sv39
+mvendorid       : 0x0
+marchid         : 0x0
+mimpid          : 0x0
+root@(none):/# /usr/local/bin/gem5-bridge exit
+```
