@@ -2,7 +2,7 @@
 
 This flow has been tested under an Ubuntu 24.04 host.  Building uses docker, ensure you've installed docker with the commmand:
 
-`sudo apt install docker.io`
+`sudo apt install docker.io pre-commit`
 
 Clone the repo.
 
