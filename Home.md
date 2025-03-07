@@ -15,18 +15,27 @@ you should see output from the uname command like:
 
 Linux <hostname> 6.8.0-52-generic #53-Ubuntu SMP PREEMPT_DYNAMIC Fri Jan 10 23:39:43 UTC 2025 aarch64 aarch64 aarch64 GNU/Linux
 
-## Build gem5 for RISC-V
+## Build gem5
 
-`./docker-run ./b.sh`
-
+### RISC-V
+`python3 `which scons` build/RISCV/gem5.opt -j `nproc`
 This will do a parallel build across all cores and produce the gem5 binary at build/RISCV/gem5.opt
+
+### ARM
+python3 `which scons` build/ARM/gem5.opt -j `nproc`
+This will do a parallel build across all cores and produce the gem5 binary at build/ARM/gem5.opt
 
 ## Running Hello-World using Syscall Emulation
 
 Gem5 can run in two modes: Syscall Emulation (SE) which only supports user space programs and Full System emulation (FS) which simulates an entire machine and boots it.  For a simple baseline, ensure you can get the SE hello world example working, by running:
 
+### RISC-V
 `./docker-run build/RISCV/gem5.opt configs/learning_gem5/part1/simple-riscv.py`
 
+### ARM
+`./docker-run build/ARM/gem5.opt configs/learning_gem5/part1/simple-arm.py`
+
+### Output
 you should see output like this:
 
 ```
