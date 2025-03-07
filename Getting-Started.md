@@ -24,6 +24,16 @@ This will do a parallel build across all cores and produce the gem5 binary at bu
 ```python3 `which scons` build/ARM/gem5.opt -j `nproc` ```
 This will do a parallel build across all cores and produce the gem5 binary at build/ARM/gem5.opt
 
+Note that when the ARM build of gem5 is done the default coherence protocol is CHI (via Ruby):
+```
+BUILD_ISA=y
+USE_ARM_ISA=y
+RUBY=y
+PROTOCOL="CHI"
+RUBY_PROTOCOL_CHI=y
+```
+Since it's there by default, no additional configuration is needed to build in CHI when selecting the ARM architecture.
+
 ## Running Hello-World using Syscall Emulation
 
 Gem5 can run in two modes: Syscall Emulation (SE) which only supports user space programs and Full System emulation (FS) which simulates an entire machine and boots it.  For a simple baseline, ensure you can get the SE hello world example working, by running:
