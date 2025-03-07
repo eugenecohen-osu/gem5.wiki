@@ -67,7 +67,7 @@ It's possible to run non-native binaries on Linux use QEMU User Mode emulation. 
 QEMU_STRACE=1 ./threads
 ```
 
-Interestingly qemu does not implement syscall 435 either although it does not cause an error and the target libc falls about to original clone:
+Interestingly qemu does not implement syscall 435 either although it does not cause an error and the target libc falls back to original clone:
 
 ```
 87009 rt_sigprocmask(SIG_UNBLOCK,0x00002aaaab2aa978,NULL,8) = 0
