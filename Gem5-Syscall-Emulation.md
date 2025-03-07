@@ -58,3 +58,26 @@ and thanks to the -n switch we can see the syscalls including syscall number:
 ```
 
 and cross-reference this to gem5's syscall emulation table
+
+### Tracing Syscals when Running Cross-Architecdture
+
+It's possible to run non-native binaries on Linux use QEMU User Mode emulation.  In this case, strace can't be used but something similar in QEMU can by setting an environment variable first:
+
+```
+QEMU_STRACE=1 ./threads
+```
+
+Interestingly qemu does not implement syscall 435 either although it does not cause an error and the target libc falls about to original clone:
+
+```
+87009 rt_sigprocmask(SIG_UNBLOCK,0x00002aaaab2aa978,NULL,8) = 0
+87009 mmap(NULL,8392704,PROT_NONE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_STACK,-1,0) = 0x00002aaaab745000
+87009 mprotect(0x00002aaaab746000,8388608,PROT_READ|PROT_WRITE) = 0
+87009 rt_sigprocmask(SIG_BLOCK,0x00002aaaab6703b8,0x00002aaaab2aa968,8) = 0
+87009 Unknown syscall 435
+87009 clone(CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID,child_stack=0x00002aaaabf44a10,parent_tidptr=0x00002aaaabf45230,tls=0x00002aaaabf458c0,child_tidptr=0x00002aaaabf45230) = 87012
+87009 rt_sigprocmask(SIG_SETMASK,0x00002aaaab2aa968,NULL,8) = 0
+87009 rt_sigprocmask(SIG_SETMASK,0x00002aaaabf45850,NULL,8) = 0
+87009 mmap(NULL,8392704,PROT_NONE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_STACK,-1,0) = 0x00002aaaabf46000
+```
+
