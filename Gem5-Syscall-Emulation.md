@@ -59,7 +59,7 @@ and thanks to the -n switch we can see the syscalls including syscall number:
 
 and cross-reference this to gem5's syscall emulation table
 
-### Tracing Syscals when Running Cross-Architecdture
+### Tracing Syscals when Running Cross-Architecture
 
 It's possible to run non-native binaries on Linux use QEMU User Mode emulation.  In this case, strace can't be used but something similar in QEMU can by setting an environment variable first:
 
