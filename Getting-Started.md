@@ -16,10 +16,6 @@ Linux <hostname> 6.8.0-52-generic #53-Ubuntu SMP PREEMPT_DYNAMIC Fri Jan 10 23:3
 
 ## Build gem5
 
-### RISC-V
-```python3 `which scons` build/RISCV/gem5.opt -j `nproc` ```
-This will do a parallel build across all cores and produce the gem5 binary at build/RISCV/gem5.opt
-
 ### ARM
 ```python3 `which scons` build/ARM/gem5.opt -j `nproc` ```
 This will do a parallel build across all cores and produce the gem5 binary at build/ARM/gem5.opt
@@ -33,6 +29,22 @@ PROTOCOL="CHI"
 RUBY_PROTOCOL_CHI=y
 ```
 Since it's there by default, no additional configuration is needed to build in CHI when selecting the ARM architecture.
+
+### RISC-V
+```python3 `which scons` build/RISCV/gem5.opt -j `nproc` ```
+This will do a parallel build across all cores and produce the gem5 binary at build/RISCV/gem5.opt
+
+### RISC-V with CHI Coherency
+
+We have to create a new gem5 configuration file, and place it at build_opts/RISCV_CHI which specifies that we want RISCV but also to use RUBY and the CHI coherency protocol:
+
+```
+RUBY=y
+PROTOCOL="CHI"
+RUBY_PROTOCOL_CHI=y
+BUILD_ISA=y
+USE_RISCV_ISA=y
+```
 
 ## Running Hello-World using Syscall Emulation
 
