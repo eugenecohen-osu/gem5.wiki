@@ -18,11 +18,11 @@ Linux <hostname> 6.8.0-52-generic #53-Ubuntu SMP PREEMPT_DYNAMIC Fri Jan 10 23:3
 ## Build gem5
 
 ### RISC-V
-`python3 `which scons` build/RISCV/gem5.opt -j `nproc`
+`python3 ``which scons`` build/RISCV/gem5.opt -j ``nproc`` `
 This will do a parallel build across all cores and produce the gem5 binary at build/RISCV/gem5.opt
 
 ### ARM
-python3 `which scons` build/ARM/gem5.opt -j `nproc`
+`python3 ``which scons`` build/ARM/gem5.opt -j ``nproc`` `
 This will do a parallel build across all cores and produce the gem5 binary at build/ARM/gem5.opt
 
 ## Running Hello-World using Syscall Emulation
