@@ -17,7 +17,12 @@ Linux <hostname> 6.8.0-52-generic #53-Ubuntu SMP PREEMPT_DYNAMIC Fri Jan 10 23:3
 ## Build gem5
 
 ### ARM
+Create a file like build-arm.sh which contains:
 ```python3 `which scons` build/ARM/gem5.opt -j `nproc` ```
+
+and then invoke it under docker:
+```./docker-run ./build-arm.sh```
+
 This will do a parallel build across all cores and produce the gem5 binary at build/ARM/gem5.opt
 
 Note that when the ARM build of gem5 is done the default coherence protocol is CHI (via Ruby):
@@ -31,7 +36,11 @@ RUBY_PROTOCOL_CHI=y
 Since it's there by default, no additional configuration is needed to build in CHI when selecting the ARM architecture.
 
 ### RISC-V
+Create a build-riscv.sh file:
 ```python3 `which scons` build/RISCV/gem5.opt -j `nproc` ```
+and invoke it with docker-run:
+```./docker-run ./bulid-riscv.sh```
+
 This will do a parallel build across all cores and produce the gem5 binary at build/RISCV/gem5.opt
 
 ### RISC-V with CHI Coherency
@@ -45,6 +54,12 @@ RUBY_PROTOCOL_CHI=y
 BUILD_ISA=y
 USE_RISCV_ISA=y
 ```
+
+Then create a build-riscv-chi.sh file:
+```python3 `which scons` --verbose build/RISCV_CHI/gem5.opt -j `nproc` ```
+and invoke it with docker:
+```./docker-run ./build-riscv-chi.sh```
+
 
 ## Running Hello-World using Syscall Emulation
 
