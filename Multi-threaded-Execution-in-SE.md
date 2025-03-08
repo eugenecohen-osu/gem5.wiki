@@ -25,59 +25,32 @@ Even porting clone3 syscall support to ARM there are other defects like handling
 So until ARM gets updated it's probably best to focus on a better supported architecture like RISC-V.
 
 
-# Defining a Basic CHI Multiprocessor Config
+## Note About Deprecation Warnings for se.py 
 
-There's a basic CHI test in the gem5 tree at tests/gem5/chi_protocol/configs/chi-with-isa.py .  This is designed to test basic CHI protocol support across some number of processors a single crossbar interconnect and one dram controller.  Interestingly X86, ARM and RISC-V architecture are all supported.  The upstream test only runs a single-threaded matrix-multiple executable which is not particularly interesting for multiprocessor and coherency traffic.
+Note: The gem5 scripts will warn that se.py is deprecated.  However for many configurations there are no alternatives in-tree that don't use se.py, specifically the CHI.py module which requires the command-line options and system construction from se.py.  If you try to avoid this you end up going on a wild goose chase and end up back to realizing that se.py is the only way to go until the in-tree configurations are rewritten.  The [explanation](https://www.mail-archive.com/gem5-users@gem5.org/msg21888.html) from Bobby Bruce is that the file is messy therefore everyone should go and write their own separate configurations instead (while citing the most trivial example of a system, thanks).
 
-Using this config as a baseline we can specialize this case for our RISCV system and employ a multi-threaded workload.  We create a new python config, called chi-riscv-thread.py which at its core is still the simple one-interconnect, one-dram config:
+Since some of us don't have a PhD in gem5 configuration scripting, we willfully disregard this deprecation warning and continue using se.py for CHI configuration until something just as easy comes along.
 
-```
-requires(
-    isa_required=ISA.RISCV, coherence_protocol_required=CoherenceProtocol.CHI
-)
+# Defining the CHI Configuration
 
-cache_hierarchy = PrivateL1CacheHierarchy(size="512KiB", assoc=8)
+Since we're using se.py we pass parameters specifying the processor, interconnect and memory topology and these get mapped to CHI constructs behind the scenes, specifically the system address -> HNF mappings and the HNF
 
-memory = SingleChannelDDR3_1600(size="32MiB")
+We can interpret the result of the CHI mappings in the form of the generated config.ini and to some extend in the graphical format dot/svg/pdf files.  The auto-generated topologies are unwieldy but can at least be used to verify understanding.
 
-processor = SimpleProcessor(
-    cpu_type=CPUTypes.TIMING,
-    isa=ISA.RISCV,
-    num_cores=args.num_cores,
-)
+![image](https://github.com/user-attachments/assets/2c115f84-ed9c-45ec-bb9f-c213faeef3c8)
 
-board = SimpleBoard(
-    clk_freq="3GHz",
-    processor=processor,
-    memory=memory,
-    cache_hierarchy=cache_hierarchy,
-)
-
-thispath = os.path.dirname(os.path.realpath(__file__))
-bin_path = os.path.join(
-    thispath,
-    "../../..",
-    "test-progs/threads/bin/riscv/linux/threads",
-)
-
-# construct the binary resource for the threads app
-binary_res = BinaryResource(local_path=bin_path)
-
-# SimpleBoard inhereits from SEBinaryWorkload
-board.set_se_binary_workload(binary=binary_res, arguments=args.arguments)
-
-simulator = Simulator(board=board)
-simulator.run()
-```
 
 # Running Tests
-We can then invoke the threaded test against our RISCV_CHI simulator variant and specify the # of CPU cores on the command line:
+We can then invoke the threaded test against our RISCV_CHI simulator variant and specify SE configuration accordingly:
 
 In a file called r-riscv.sh:
 ```
-build/RISCV_CHI/gem5.opt \
-    tests/gem5/chi_protocol/configs/chi-riscv-thread.py \
-    --num-cores 4
+./build/RISCV_CHI/gem5.opt configs/deprecated/example/se.py --ruby --topology=Pt2Pt \
+    --cpu-type=RiscvTimingSimpleCPU \
+    --num-cpus=4 \
+    --num-dirs=2 \
+    --num-l3caches=2 \
+    --cmd=tests/test-progs/threads/bin/riscv/linux/threads
 ```
 we then invoke:
 ```./docker-run r-riscv.sh```
