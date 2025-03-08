@@ -41,3 +41,7 @@ class CHI_SNF_MainMem(CHI_config.CHI_SNF_MainMem):
         router_list = [0, 4]
 ```
 so there is some imbalance here as RNFs towards the left (positions 1 and 5) will have lower latency memory access compared to the RNFs towards the right (positions 2 and 6).
+
+So combining all the information from the 2x4 NOC config we can visualize the topology with nodes placed:
+![image](https://github.com/user-attachments/assets/e0e95ea9-278f-4e87-b920-677621808cd5)
+(note that boot mem was intentionally not depicted in this diagram)
