@@ -23,7 +23,6 @@ a[i] at address 0x 23c22c
 
 And here's the padded config with a stride of 16 to avoid false sharing:
 ```
-src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
 Running on 4 cores. with 10000 values and data stride of 16 uint32_t values
 a[i] at address 0x 23c220
 a[i] at address 0x 23c260
@@ -33,8 +32,16 @@ a[i] at address 0x 23c2e0
 
 # Test Cases
 
-We define 8 test permutations, varying the number number of processors, and across either packed (stride 1) or padded (stride 16) configurations.
+## Configuration
 
+We execute using gem5 Syscall Emulation (SE) using the CHI 2x4 mesh using 2 HN-Fs with caches.  Each CPU is a RiscvTimingSimpleCPU and each have their own L1 Data, L1 Instruction and Unified L2 caches.
+
+TODO: get cache sizes
+TODO: get model latencies and clock rates
+
+## Permutations
+
+We define 8 test permutations, varying the number number of processors, and across either packed (stride 1) or padded (stride 16) configurations.
 
 |   Case      | Cores | Stride |
 | ----------- | ----- | ------ |
@@ -49,4 +56,15 @@ We define 8 test permutations, varying the number number of processors, and acro
 
 
 # Data Collected
+
+To analyze the effect of coherency on CPU performance we collect CPU cycles and cycles per instruction (CPI) as we expect the CPU performance to reduce (more cycles, higher CPI) as coherency traffic increases.
+
+We also capture counters for CHI coherency traffic at the HN-Fs, snoops to L2 cache and snoops to L1 d-cache.
+
+|    Stat      | Reason                                                           |
+| ------------ | ---------------------------------------------------------------- |
+| Cycles       | Compare processor performance reduction due to coherency traffic |
+| CPI          | Compare processor performance reduction due to coherency traffic |
+| L1/L2 Snoops | Compare amount of coherency traffic across different strides     |
+| HNF Snoops   | Examine coherency traffic as well as HN-F SAM effects            |
 
