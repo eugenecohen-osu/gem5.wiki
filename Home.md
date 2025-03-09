@@ -6,6 +6,8 @@
 
 [[Configuring CHI Topologies]]
 
-[[Analyzing Performance]]
+[[Analyzing CHI Coherency Performance]]
 
-[[Ubuntu Boot in Full System (FS) Emulation]]
+[[Results]]
+
+Bonus: [[Ubuntu Boot in Full System (FS) Emulation]] (not used for project experiments as they use SE but may be useful in the future)
